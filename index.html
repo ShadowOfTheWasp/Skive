@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Work Tracker</title>
+    <style>
+        :root {
+            --coral: #FF7F50;
+            --turquoise: #40E0D0;
+            --pink: #FF69B4;
+            --bg: #f8fafc;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background-color: var(--bg); 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0;
+            color: var(--text-main);
+        }
+
+        .container {
+            width: 90%; max-width: 420px;
+            background: white; padding: 2rem;
+            border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        h1 { 
+            font-size: 1.75rem; text-align: center; color: var(--coral); 
+            margin-top: 0; margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            text-align: center; font-size: 0.9rem; color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* --- Quota Tracker --- */
+        .quota-card {
+            background: #f1f5f9;
+            padding: 1.25rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .quota-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex; justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 99px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--warning);
+            width: 0%;
+            border-radius: 99px;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .target-line {
+            position: absolute;
+            left: 60%;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: var(--text-main);
+            z-index: 10;
+        }
+
+        /* --- Days List --- */
+        .day-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+            background: white; border-radius: 12px;
+            border: 2px solid #f1f5f9;
+            transition: all 0.2s ease;
+        }
+
+        .day-row:hover { border-color: #cbd5e1; }
+        
+        .is-today { 
+            background: #f0fdfa; 
+            border-color: var(--turquoise); 
+            box-shadow: 0 4px 12px rgba(64, 224, 208, 0.15);
+        }
+        .is-today .day-name { color: #0d9488; }
+
+        .day-name { font-weight: 600; width: 100px; }
+
+        select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            font-weight: 600; color: var(--text-main);
+            cursor: pointer; outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        select:focus, select:hover { border-color: var(--pink); }
+
+        .controls {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        button {
+            background: none; border: none;
+            color: var(--text-light); font-size: 0.9rem;
+            text-decoration: underline; cursor: pointer;
+        }
+        button:hover { color: var(--coral); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Work Tracker</h1>
+    <div class="subtitle">Monitor your hybrid working schedule</div>
+
+    <div class="quota-card">
+        <div class="quota-text">
+            <span>In-Office Quota</span>
+            <span id="percentage-display">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+            <div class="target-line" title="60% Target"></div>
+        </div>
+        <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.5rem;" id="quota-status">
+            Target: 60%
+        </div>
+    </div>
+
+    <div id="week-container">
+        <div class="day-row" id="day-1"><span class="day-name">Monday</span>
+            <select data-day="1"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-2"><span class="day-name">Tuesday</span>
+            <select data-day="2"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-3"><span class="day-name">Wednesday</span>
+            <select data-day="3"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-4"><span class="day-name">Thursday</span>
+            <select data-day="4"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-5"><span class="day-name">Friday</span>
+            <select data-day="5"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-6"><span class="day-name">Saturday</span>
+            <select data-day="6"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+        <div class="day-row" id="day-0"><span class="day-name">Sunday</span>
+            <select data-day="0"><option value="none">Select...</option><option value="office">Office</option><option value="home">Home</option><option value="leave">Leave</option></select>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="reset-btn">Reset Week</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const selects = document.querySelectorAll('select');
+        const progressFill = document.getElementById('progress-fill');
+        const percentageDisplay = document.getElementById('percentage-display');
+        const quotaStatus = document.getElementById('quota-status');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Highlight Today
+        const today = new Date().getDay();
+        const activeRow = document.getElementById('day-' + today);
+        if (activeRow) activeRow.classList.add('is-today');
+
+        // Load saved data and calculate initial quota
+        loadData();
+        calculateQuota();
+
+        // Listen for changes
+        selects.forEach(select => {
+            select.addEventListener('change', (e) => {
+                const dayStr = e.target.getAttribute('data-day');
+                localStorage.setItem(`work-tracker-day-${dayStr}`, e.target.value);
+                calculateQuota();
+            });
+        });
+
+        // Reset functionality
+        resetBtn.addEventListener('click', () => {
+            selects.forEach(select => {
+                select.value = 'none';
+                localStorage.removeItem(`work-tracker-day-${select.getAttribute('data-day')}`);
+            });
+            calculateQuota();
+        });
+
+        function loadData() {
+            selects.forEach(select => {
+                const dayStr = select.getAttribute('data-day');
+                const savedValue = localStorage.getItem(`work-tracker-day-${dayStr}`);
+                if (savedValue) {
+                    select.value = savedValue;
+                }
+            });
+        }
+
+        function calculateQuota() {
+            let officeDays = 0;
+            let homeDays = 0;
+
+            selects.forEach(select => {
+                if (select.value === 'office') officeDays++;
+                if (select.value === 'home') homeDays++;
+                // Note: 'leave' and 'none' are intentionally ignored in the math 
+                // so they don't unfairly lower your percentage.
+            });
+
+            const totalWorkingDays = officeDays + homeDays;
+            let percentage = 0;
+
+            if (totalWorkingDays > 0) {
+                percentage = Math.round((officeDays / totalWorkingDays) * 100);
+            }
+
+            // Update UI
+            progressFill.style.width = `${percentage}%`;
+            percentageDisplay.innerText = `${percentage}%`;
+
+            if (percentage >= 60) {
+                progressFill.style.backgroundColor = 'var(--turquoise)';
+                quotaStatus.innerText = 'Target reached! Great job.';
+                quotaStatus.style.color = 'var(--success)';
+            } else {
+                progressFill.style.backgroundColor = 'var(--warning)';
+                quotaStatus.innerText = `Target: 60% (Need more office days)`;
+                quotaStatus.style.color = '#64748b';
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
